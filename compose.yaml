@@ -1,0 +1,39 @@
+services:
+  servico-a:
+    image: servico-a:0.0
+    container_name: servico-a
+    pull_policy: build
+    build:
+      context: ./servico-a
+      dockerfile: Dockerfile
+    environment:
+      - WEB_SERVER_PORT=8081
+      - SERVICE_B_HOST=servico-b:8080
+    ports:
+      - 8081:8081
+  servico-b:
+    image: servico-b:0.0
+    container_name: servico-b
+    pull_policy: build
+    build:
+      context: ./servico-b
+      dockerfile: Dockerfile
+    env_file:
+      - ./servico-b/.env
+    ports:
+      - 8080:8080
+
+  zipkin:
+    image: ghcr.io/openzipkin/zipkin-slim:${TAG:-latest}
+    container_name: zipkin
+    environment:
+      - STORAGE_TYPE=mem
+    ports:
+      - 9411:9411
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib
+    volumes:
+      - ./otel-collector-config.yaml:/etc/otelcol-contrib/config.yaml
+    ports:
+      - 4317:4317 # OTLP gRPC receiver
